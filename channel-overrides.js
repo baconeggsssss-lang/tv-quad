@@ -13,6 +13,17 @@
     trtWorld.videoId = "JV5w1MhzcfQ";
   }
 
+  const ariseNews = sourceDefinitions.find((source) => source.name === "Arise News");
+  if (ariseNews) {
+    ariseNews.videoId = "1tYNoWenZBo";
+    LOUD_CHANNEL_VOLUME_OVERRIDES[ariseNews.videoId] = 50;
+  }
+
+  const cctv4 = sourceDefinitions.find((source) => source.name === "CCTV 4");
+  if (cctv4) {
+    cctv4.videoId = "X-HTZdV960U";
+  }
+
   Object.values(variantTimers).forEach((timer) => {
     if (timer) {
       clearTimeout(timer);
