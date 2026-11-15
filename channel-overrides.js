@@ -21,7 +21,7 @@
 
   const ntn24 = sourceDefinitions.find((source) => source.name === "NTN24");
   if (ntn24) {
-    ntn24.videoId = "8WiJ-Xx8N4g";
+    ntn24.videoId = "jwPDuxta-p0";
   }
 
   const telesur = sourceDefinitions.find((source) => source.name === "teleSUR");
