@@ -24,6 +24,11 @@
     ntn24.videoId = "8WiJ-Xx8N4g";
   }
 
+  const telesur = sourceDefinitions.find((source) => source.name === "teleSUR");
+  if (telesur) {
+    telesur.videoId = "8WiJ-Xx8N4g";
+  }
+
   const cctv4 = sourceDefinitions.find((source) => source.name === "CCTV 4");
   if (cctv4) {
     cctv4.videoId = "X-HTZdV960U";
