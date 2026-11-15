@@ -19,6 +19,11 @@
     LOUD_CHANNEL_VOLUME_OVERRIDES[ariseNews.videoId] = 50;
   }
 
+  const ntn24 = sourceDefinitions.find((source) => source.name === "NTN24");
+  if (ntn24) {
+    ntn24.videoId = "jwPDuxta-p0";
+  }
+
   const cctv4 = sourceDefinitions.find((source) => source.name === "CCTV 4");
   if (cctv4) {
     cctv4.videoId = "X-HTZdV960U";
