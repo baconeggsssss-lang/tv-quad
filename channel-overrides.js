@@ -29,6 +29,11 @@
     telesur.videoId = "8WiJ-Xx8N4g";
   }
 
+  const skyNews = sourceDefinitions.find((source) => source.name === "Sky News");
+  if (skyNews) {
+    skyNews.videoId = "53SxFKpbKDE";
+  }
+
   const cctv4 = sourceDefinitions.find((source) => source.name === "CCTV 4");
   if (cctv4) {
     cctv4.videoId = "X-HTZdV960U";
