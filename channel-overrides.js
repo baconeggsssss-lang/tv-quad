@@ -10,7 +10,7 @@
 
   const trtWorld = sourceDefinitions.find((source) => source.name === "TRT World");
   if (trtWorld) {
-    trtWorld.videoId = "JV5w1MhzcfQ";
+    trtWorld.videoId = "inJSphFFhaw";
   }
 
   const ariseNews = sourceDefinitions.find((source) => source.name === "Arise News");
