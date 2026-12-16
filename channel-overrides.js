@@ -34,6 +34,11 @@
     skyNews.videoId = "53SxFKpbKDE";
   }
 
+  const cbcNews = sourceDefinitions.find((source) => source.name === "CBC News");
+  if (cbcNews) {
+    cbcNews.videoId = "GTaENpC2aF0";
+  }
+
   const cctv4 = sourceDefinitions.find((source) => source.name === "CCTV 4");
   if (cctv4) {
     cctv4.videoId = "X-HTZdV960U";
