@@ -15,7 +15,7 @@
 
   const ariseNews = sourceDefinitions.find((source) => source.name === "Arise News");
   if (ariseNews) {
-    ariseNews.videoId = "1tYNoWenZBo";
+    ariseNews.videoId = "3Yt__A3PDi8";
     LOUD_CHANNEL_VOLUME_OVERRIDES[ariseNews.videoId] = 50;
   }
 
