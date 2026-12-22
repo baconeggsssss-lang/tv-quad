@@ -368,6 +368,7 @@ const expectedSources = new Map([
   ["Bloomberg Business News", { flagKey: "us", videoId: "QB5BNdBFujE" }],
   ["Yahoo Finance", { flagKey: "us", videoId: "KQp-e_XQnDE" }],
   ["ABC News Australia", { flagKey: "au", videoId: "vOTiJkg1voo" }],
+  ["7NEWS", { flagKey: "au", videoId: "XVzArIxYnKM" }],
   ["CBC News", { flagKey: "ca", videoId: "5vfaDsMhCF4" }],
   ["RTVE 24H", { flagKey: "es", videoId: "b4tE5aKhtlg" }],
   ["Africanews English", { flagKey: "cg", videoId: "NQjabLGdP5g" }],
@@ -459,6 +460,14 @@ const expectedNewSourceDetails = new Map([
       shortName: "Yahoo",
       regionLabel: "New York",
       timeZone: "America/New_York",
+    },
+  ],
+  [
+    "7NEWS",
+    {
+      shortName: "7NEWS",
+      regionLabel: "Sydney",
+      timeZone: "Australia/Sydney",
     },
   ],
   [

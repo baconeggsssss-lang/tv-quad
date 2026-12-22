@@ -163,6 +163,14 @@ const sourceDefinitions = [
     timeZone: "Australia/Sydney",
   },
   {
+    name: "7NEWS",
+    shortName: "7NEWS",
+    videoId: "XVzArIxYnKM",
+    flagKey: "au",
+    regionLabel: "Sydney",
+    timeZone: "Australia/Sydney",
+  },
+  {
     name: "CBC News",
     shortName: "CBC",
     videoId: "5vfaDsMhCF4",
