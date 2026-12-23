@@ -314,6 +314,14 @@ const sourceDefinitions = [
     regionLabel: "Beijing",
     timeZone: "Asia/Shanghai",
   },
+  {
+    name: "CCTV 13",
+    shortName: "CCTV 13",
+    videoId: "splZ4zXZVTk",
+    flagKey: "cn",
+    regionLabel: "Beijing",
+    timeZone: "Asia/Shanghai",
+  },
 ];
 
 function shuffledCopy(items) {

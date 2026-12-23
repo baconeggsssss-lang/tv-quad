@@ -387,6 +387,7 @@ const expectedSources = new Map([
   ["Al Arabiya", { flagKey: "sa", videoId: "n7eQejkXbnM" }],
   ["CGTN", { flagKey: "cn", videoId: "0i7n3r01L2U" }],
   ["CCTV 4", { flagKey: "cn", videoId: "cAqktxCy0ls" }],
+  ["CCTV 13", { flagKey: "cn", videoId: "splZ4zXZVTk" }],
 ]);
 
 assert(sourceDefinitions.length === expectedSources.size, "unexpected source definition count");
@@ -468,6 +469,14 @@ const expectedNewSourceDetails = new Map([
       shortName: "7NEWS",
       regionLabel: "Sydney",
       timeZone: "Australia/Sydney",
+    },
+  ],
+  [
+    "CCTV 13",
+    {
+      shortName: "CCTV 13",
+      regionLabel: "Beijing",
+      timeZone: "Asia/Shanghai",
     },
   ],
   [
