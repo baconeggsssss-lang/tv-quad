@@ -192,6 +192,7 @@ function assert(condition, message) {
 
 function createFakeTile(channelKey) {
   const classNames = new Set();
+  const commands = [];
   const channelName = createStubElement();
   const regionClock = createStubElement();
   regionClock.hidden = true;
@@ -223,7 +224,9 @@ function createFakeTile(channelKey) {
     src: "https://www.youtube.com/embed/bootstrap",
     style: createStyleStore(),
     contentWindow: {
-      postMessage() {},
+      postMessage(message) {
+        commands.push(JSON.parse(message));
+      },
     },
     closest(selector) {
       if (selector === ".playerWrap") {
@@ -236,6 +239,7 @@ function createFakeTile(channelKey) {
   const headerBtn = createStubElement();
   const tile = {
     dataset: { channelKey },
+    testCommands: commands,
     classList: {
       add(name) {
         classNames.add(name);
@@ -279,7 +283,7 @@ function createFakeTile(channelKey) {
     },
   };
   badge.closest = (selector) => (selector === ".tile" ? tile : null);
-  return { tile, frame, playerWrap, channelName, regionClock };
+  return { tile, frame, playerWrap, channelName, regionClock, commands };
 }
 
 function registerTile(channel) {
@@ -309,10 +313,6 @@ function assertPresentation(channelKey, expectedSource, context) {
     frame.dataset.currentVideoId === expectedSource.videoId,
     `${context}: video id mismatch`,
   );
-  assert(
-    new URL(frame.src).pathname === `/embed/${expectedSource.videoId}`,
-    `${context}: iframe URL mismatch`,
-  );
   assert(tile.dataset.flag === expectedSource.flagKey, `${context}: flag mismatch`);
   assert(regionClock.hidden === false, `${context}: region clock should be visible`);
   assert(
@@ -326,7 +326,7 @@ function assertPresentation(channelKey, expectedSource, context) {
 }
 
 channels.forEach((channel) => {
-  registerTile(channel);
+  const fake = registerTile(channel);
   if (channel.variants?.length) {
     variantIndices[channel.key] = 0;
     audioVariantPointers[channel.key] = 0;
@@ -334,12 +334,14 @@ channels.forEach((channel) => {
       syncVideo: true,
       forceReload: true,
     });
+    fake.frame.dataset.playerReady = "true";
 
   } else {
     syncTilePresentation(domRegistry.tilesByKey.get(channel.key), channel, channel, {
       syncVideo: true,
       forceReload: true,
     });
+    fake.frame.dataset.playerReady = "true";
   }
 });
 
@@ -524,10 +526,30 @@ assert(
 );
 
 channels.forEach((channel) => {
+  let previousVideoId = channel.variants[0].videoId;
   channel.variants.forEach((variant, index) => {
     variantIndices[channel.key] = index;
+    const { frame } = getTileParts(channel.key);
+    const fake = domRegistry.tilesByKey.get(channel.key);
+    const previousSrc = frame.src;
+    fake.testCommands.length = 0;
     renderVariantTile(channel.key);
     assertPresentation(channel.key, variant, `render ${channel.key} -> ${variant.name}`);
+    assert(
+      frame.src === previousSrc,
+      `switching to ${variant.name} should preserve the player iframe`,
+    );
+    if (variant.videoId !== previousVideoId) {
+      assert(
+        fake.testCommands.some(
+          (command) =>
+            command.func === "loadVideoById" &&
+            command.args?.[0] === variant.videoId,
+        ),
+        `switching to ${variant.name} should load its exact video in place`,
+      );
+    }
+    previousVideoId = variant.videoId;
   });
 });
 
@@ -539,11 +561,13 @@ const staleVariant = getCurrentVariant(rapidSwitchChannel.key);
 switchVariant(rapidSwitchChannel.key, true);
 const currentVariant = getCurrentVariant(rapidSwitchChannel.key);
 const rapidFrame = getTileParts(rapidSwitchChannel.key).frame;
+const rapidTile = domRegistry.tilesByKey.get(rapidSwitchChannel.key);
 assertPresentation(
   rapidSwitchChannel.key,
   currentVariant,
   "rapid switch current presentation",
 );
+rapidTile.testCommands.length = 0;
 handleYouTubePlayerMessage({
   origin: "https://www.youtube.com",
   source: rapidFrame.contentWindow,
@@ -559,6 +583,14 @@ assert(
     rapidSwitchChannel.variants.indexOf(currentVariant),
   "stale message should not rollback variant index",
 );
+assert(
+  rapidTile.testCommands.some(
+    (command) =>
+      command.func === "loadVideoById" && command.args?.[0] === currentVariant.videoId,
+  ),
+  "stale player metadata should trigger a retry for the selected video",
+);
+rapidTile.testCommands.length = 0;
 handleYouTubePlayerMessage({
   origin: "https://www.youtube.com",
   source: rapidFrame.contentWindow,
@@ -711,7 +743,7 @@ const yahooChannel = channels.find(
 const yahooIndex = yahooChannel.variants.findIndex((source) => source.name === "Yahoo Finance");
 const yahooFrame = getTileParts(yahooChannel.key).frame;
 const yahooCommands = captionCommands.get(yahooChannel.key);
-// Start and end on Yahoo so queued callbacks exercise both directions of iframe reloads.
+// Start and end on Yahoo so queued callbacks exercise both directions of in-place switches.
 const captionSequence = [
   yahooIndex,
   ...yahooChannel.variants.map((_, index) => index).filter((index) => index !== yahooIndex),
@@ -729,11 +761,23 @@ channels.forEach((channel, channelIndex) => {
     const source = channel.variants[variantIndex];
     variantIndices[channel.key] = variantIndex;
     commands.length = 0;
+    const previousVideoId = frame.dataset.currentVideoId;
+    const previousSrc = frame.src;
     renderVariantTile(channel.key);
     assert(
-      new URL(frame.src).pathname === `/embed/${source.videoId}`,
-      "caption switching should load the selected video directly",
+      frame.src === previousSrc,
+      "caption switching should preserve the player iframe",
     );
+    if (previousVideoId !== source.videoId) {
+      assert(
+        commands.some(
+          (command) =>
+            command.func === "loadVideoById" &&
+            command.args?.[0] === source.videoId,
+        ),
+        "caption switching should load the selected video in place",
+      );
+    }
     assertCaptionPolicy(commands, source, "iframe switch");
     commands.length = 0;
     runTimeouts(1800);
@@ -809,4 +853,4 @@ console.log(
 console.log("Validated six-group random coverage without omissions or duplicates.");
 console.log("Validated tile build/render, rapid switch stale-message protection, auto rotation, and pause/resume reload sync.");
 console.log("Validated muted startup and per-source volumes on audio activation and active source switches.");
-console.log("Validated Yahoo-only caption requests, iframe reload transitions, stale timers, player events, audio focus, reload, and pause/resume (mock checks, not live caption rendering).");
+console.log("Validated Yahoo-only caption requests, in-place video transitions, stale timers, player events, audio focus, reload, and pause/resume (mock checks, not live caption rendering).");

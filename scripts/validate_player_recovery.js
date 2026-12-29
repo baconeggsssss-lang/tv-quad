@@ -281,13 +281,33 @@ assert(
   "activating a tile should still request audio playback",
 );
 
+frame.dataset.playerReady = "true";
 commands.length = 0;
 switchFrameVideo(frame, secondVideoId);
 assert(
-  frame.src.includes(`/embed/${secondVideoId}`) && frame.src !== initialSrc,
-  "variant switching should reload the iframe with the selected video",
+  commands.some(
+    (command) => command.func === "loadVideoById" && command.args?.[0] === secondVideoId,
+  ),
+  "variant switching should load the selected video through the existing player",
+);
+assert(
+  frame.src === initialSrc,
+  "variant switching should not reload the iframe",
 );
 
+commands.length = 0;
+handleYouTubePlayerMessage({
+  origin: "https://www.youtube.com",
+  source: frame.contentWindow,
+  data: JSON.stringify({ event: "onReady" }),
+});
+assert(
+  commands.some((command) => command.func === "unMute") &&
+    commands.some((command) => command.func === "playVideo"),
+  "ready active players should restore playback and audio after a switch",
+);
+
+commands.length = 0;
 handleYouTubePlayerMessage({
   origin: "https://www.youtube.com",
   source: frame.contentWindow,
@@ -303,6 +323,10 @@ assert(
   frame.dataset.expectedVideoId === "",
   "matching player metadata should clear pending expected video state",
 );
+assert(
+  frame.dataset.pendingVideoId === "",
+  "matching player metadata should clear pending in-place switch state",
+);
 
 pauseAllFeeds();
 assert(frame.src === "about:blank", "pausing should still unload the iframe");
@@ -312,5 +336,5 @@ assert(
 );
 
 console.log(
-  "Validated direct iframe switching, message sync, and pause cleanup.",
+  "Validated in-place video switching, ready-player audio restoration, message sync, and pause cleanup.",
 );

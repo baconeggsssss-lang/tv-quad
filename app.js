@@ -707,17 +707,26 @@ function handleYouTubePlayerMessage(event) {
   const expectedVideoId = frame.dataset.expectedVideoId ?? "";
   const isAwaitingExpectedVideo =
     expectedVideoId.length > 0 && expectedVideoId !== currentVideoId;
+  const isExpectedVideoPending = expectedVideoId.length > 0;
   if (
     channelKey &&
     channel?.variants?.length &&
     typeof reportedVideoId === "string" &&
     reportedVideoId.length > 0
   ) {
-    if (isAwaitingExpectedVideo) {
-      if (reportedVideoId !== expectedVideoId) {
-        return;
-      }
-    } else if (
+    if (
+      isExpectedVideoPending &&
+      reportedVideoId !== expectedVideoId &&
+      frame.dataset.playerReady === "true" &&
+      frame.dataset.retryVideoId !== expectedVideoId
+    ) {
+      frame.dataset.retryVideoId = expectedVideoId;
+      sendPlayerCommand(frame, "loadVideoById", [expectedVideoId]);
+    }
+    if (isAwaitingExpectedVideo && reportedVideoId !== expectedVideoId) {
+      return;
+    }
+    if (
       reportedVideoId !== currentVideoId &&
       reportedVideoId !== expectedVideoId
     ) {
@@ -726,6 +735,8 @@ function handleYouTubePlayerMessage(event) {
     if (reportedVideoId === expectedVideoId) {
       frame.dataset.expectedVideoId = "";
       frame.dataset.switchRequestedAt = "0";
+      frame.dataset.pendingVideoId = "";
+      frame.dataset.retryVideoId = "";
     }
     const matchedIndex = channel.variants.findIndex(
       (variant) => variant.videoId === reportedVideoId,
@@ -744,8 +755,19 @@ function handleYouTubePlayerMessage(event) {
     }
   }
   if (payload.event === "onReady") {
+    frame.dataset.playerReady = "true";
     sendPlayerCommand(frame, "addEventListener", ["onApiChange"]);
     sendPlayerCommand(frame, "addEventListener", ["onStateChange"]);
+    const pendingVideoId = frame.dataset.pendingVideoId;
+    if (pendingVideoId && pendingVideoId === currentVideoId) {
+      sendPlayerCommand(frame, "loadVideoById", [pendingVideoId]);
+    }
+    const channelIndex = getChannelIndexByKey(channelKey);
+    if (channelIndex >= 0 && channelIndex === activeIndex) {
+      maximizeAndStabilizeAudio(frame, channelIndex, audioActivationToken);
+    } else {
+      sendPlayerCommand(frame, "mute");
+    }
   }
   if (["onReady", "onApiChange", "onStateChange"].includes(payload.event)) {
     applyCaptionPolicyForFrame(frame, { loadModule: payload.event !== "onApiChange" });
@@ -822,7 +844,16 @@ function switchFrameVideo(frame, videoId, { forceReload = false } = {}) {
   frame.dataset.expectedVideoId = videoId;
   frame.dataset.switchRequestedAt = String(Date.now());
 
-  frame.src = buildEmbedUrl(videoId);
+  const hasEmbedPlayer = frame.src.includes("youtube.com/embed/");
+  if (!forceReload && hasEmbedPlayer && currentVideoId) {
+    frame.dataset.pendingVideoId = videoId;
+    frame.dataset.retryVideoId = "";
+    sendPlayerCommand(frame, "loadVideoById", [videoId]);
+  } else {
+    frame.dataset.pendingVideoId = "";
+    frame.dataset.playerReady = "false";
+    frame.src = buildEmbedUrl(videoId);
+  }
   frame.dataset.currentVideoId = videoId;
   applyCaptionPolicyForFrame(frame);
   updatePlayerThumbnail(frame, videoId);
