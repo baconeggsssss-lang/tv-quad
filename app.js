@@ -314,6 +314,14 @@ const sourceDefinitions = [
     regionLabel: "Beijing",
     timeZone: "Asia/Shanghai",
   },
+  {
+    name: "CCTV 4 Americas",
+    shortName: "CCTV4 Am",
+    videoId: "fMbq8IaIDxk",
+    flagKey: "cn",
+    regionLabel: "Washington, D.C.",
+    timeZone: "America/New_York",
+  },
 ];
 
 function shuffledCopy(items) {
