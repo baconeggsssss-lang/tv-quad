@@ -309,6 +309,10 @@ function assertPresentation(channelKey, expectedSource, context) {
     frame.dataset.currentVideoId === expectedSource.videoId,
     `${context}: video id mismatch`,
   );
+  assert(
+    new URL(frame.src).pathname === `/embed/${expectedSource.videoId}`,
+    `${context}: iframe URL mismatch`,
+  );
   assert(tile.dataset.flag === expectedSource.flagKey, `${context}: flag mismatch`);
   assert(regionClock.hidden === false, `${context}: region clock should be visible`);
   assert(
@@ -387,7 +391,6 @@ const expectedSources = new Map([
   ["Al Arabiya", { flagKey: "sa", videoId: "n7eQejkXbnM" }],
   ["CGTN", { flagKey: "cn", videoId: "0i7n3r01L2U" }],
   ["CCTV 4", { flagKey: "cn", videoId: "cAqktxCy0ls" }],
-  ["CCTV 13", { flagKey: "cn", videoId: "splZ4zXZVTk" }],
 ]);
 
 assert(sourceDefinitions.length === expectedSources.size, "unexpected source definition count");
@@ -469,14 +472,6 @@ const expectedNewSourceDetails = new Map([
       shortName: "7NEWS",
       regionLabel: "Sydney",
       timeZone: "Australia/Sydney",
-    },
-  ],
-  [
-    "CCTV 13",
-    {
-      shortName: "CCTV 13",
-      regionLabel: "Beijing",
-      timeZone: "Asia/Shanghai",
     },
   ],
   [
@@ -707,7 +702,7 @@ const yahooChannel = channels.find(
 const yahooIndex = yahooChannel.variants.findIndex((source) => source.name === "Yahoo Finance");
 const yahooFrame = getTileParts(yahooChannel.key).frame;
 const yahooCommands = captionCommands.get(yahooChannel.key);
-// Start and end on Yahoo so queued callbacks exercise both directions of a reused iframe.
+// Start and end on Yahoo so queued callbacks exercise both directions of iframe reloads.
 const captionSequence = [
   yahooIndex,
   ...yahooChannel.variants.map((_, index) => index).filter((index) => index !== yahooIndex),
@@ -725,10 +720,12 @@ channels.forEach((channel, channelIndex) => {
     const source = channel.variants[variantIndex];
     variantIndices[channel.key] = variantIndex;
     commands.length = 0;
-    const previousSrc = frame.src;
     renderVariantTile(channel.key);
-    assert(frame.src === previousSrc, "caption switching should reuse the iframe");
-    assertCaptionPolicy(commands, source, "in-place switch");
+    assert(
+      new URL(frame.src).pathname === `/embed/${source.videoId}`,
+      "caption switching should load the selected video directly",
+    );
+    assertCaptionPolicy(commands, source, "iframe switch");
     commands.length = 0;
     runTimeouts(1800);
     assertCaptionPolicy(commands, source, "delayed enforcement");
@@ -803,4 +800,4 @@ console.log(
 console.log("Validated six-group random coverage without omissions or duplicates.");
 console.log("Validated tile build/render, rapid switch stale-message protection, auto rotation, and pause/resume reload sync.");
 console.log("Validated muted startup and per-source volumes on audio activation and active source switches.");
-console.log("Validated Yahoo-only caption requests, reused-iframe transitions, stale timers, player events, audio focus, reload, and pause/resume (mock checks, not live caption rendering).");
+console.log("Validated Yahoo-only caption requests, iframe reload transitions, stale timers, player events, audio focus, reload, and pause/resume (mock checks, not live caption rendering).");

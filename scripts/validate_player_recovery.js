@@ -284,14 +284,8 @@ assert(
 commands.length = 0;
 switchFrameVideo(frame, secondVideoId);
 assert(
-  commands.some(
-    (command) => command.func === "loadVideoById" && command.args?.[0] === secondVideoId,
-  ),
-  "restored switching should continue using loadVideoById for in-place variant changes",
-);
-assert(
-  frame.src === initialSrc,
-  "in-place variant switching should avoid reloading the iframe src",
+  frame.src.includes(`/embed/${secondVideoId}`) && frame.src !== initialSrc,
+  "variant switching should reload the iframe with the selected video",
 );
 
 handleYouTubePlayerMessage({
@@ -318,5 +312,5 @@ assert(
 );
 
 console.log(
-  "Validated restored non-watchdog startup flow, in-place switching, message sync, and pause cleanup.",
+  "Validated direct iframe switching, message sync, and pause cleanup.",
 );

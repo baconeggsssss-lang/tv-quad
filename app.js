@@ -314,14 +314,6 @@ const sourceDefinitions = [
     regionLabel: "Beijing",
     timeZone: "Asia/Shanghai",
   },
-  {
-    name: "CCTV 13",
-    shortName: "CCTV 13",
-    videoId: "splZ4zXZVTk",
-    flagKey: "cn",
-    regionLabel: "Beijing",
-    timeZone: "Asia/Shanghai",
-  },
 ];
 
 function shuffledCopy(items) {
@@ -822,12 +814,7 @@ function switchFrameVideo(frame, videoId, { forceReload = false } = {}) {
   frame.dataset.expectedVideoId = videoId;
   frame.dataset.switchRequestedAt = String(Date.now());
 
-  const hasEmbedPlayer = frame.src.includes("youtube.com/embed/");
-  if (!forceReload && hasEmbedPlayer && currentVideoId) {
-    sendPlayerCommand(frame, "loadVideoById", [videoId]);
-  } else {
-    frame.src = buildEmbedUrl(videoId);
-  }
+  frame.src = buildEmbedUrl(videoId);
   frame.dataset.currentVideoId = videoId;
   applyCaptionPolicyForFrame(frame);
   updatePlayerThumbnail(frame, videoId);
