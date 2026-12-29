@@ -39,7 +39,7 @@
     cbcNews.videoId = "GTaENpC2aF0";
   }
 
-  const cctv4 = sourceDefinitions.find((source) => source.name === "CCTV 4");
+  const cctv4 = sourceDefinitions.find((source) => source.name === "CCTV 4 AS");
   if (cctv4) {
     cctv4.videoId = "X-HTZdV960U";
   }

@@ -390,8 +390,8 @@ const expectedSources = new Map([
   ["Channels TV", { flagKey: "ng", videoId: "W8nThq62Vb4" }],
   ["Al Arabiya", { flagKey: "sa", videoId: "n7eQejkXbnM" }],
   ["CGTN", { flagKey: "cn", videoId: "0i7n3r01L2U" }],
-  ["CCTV 4", { flagKey: "cn", videoId: "cAqktxCy0ls" }],
-  ["CCTV 4 Americas", { flagKey: "cn", videoId: "fMbq8IaIDxk" }],
+  ["CCTV 4 AS", { flagKey: "cn", videoId: "cAqktxCy0ls" }],
+  ["CCTV 4 AM", { flagKey: "cn", videoId: "fMbq8IaIDxk" }],
 ]);
 
 assert(sourceDefinitions.length === expectedSources.size, "unexpected source definition count");
@@ -468,9 +468,9 @@ const expectedNewSourceDetails = new Map([
     },
   ],
   [
-    "CCTV 4 Americas",
+    "CCTV 4 AM",
     {
-      shortName: "CCTV4 Am",
+      shortName: "CCTV 4 AM",
       regionLabel: "Washington, D.C.",
       timeZone: "America/New_York",
     },
